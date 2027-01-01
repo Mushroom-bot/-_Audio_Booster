@@ -1,0 +1,14 @@
+﻿源码与验证
+
+在 Windows 11 x64 上，解压源码后从所在目录用 PowerShell 运行 .\Build.ps1。
+脚本调用系统 .NET Framework 4.x 的 64 位 C# 编译器及 WPF 程序集，输出轻响.exe，无需第三方运行库。
+.\Build.ps1 -Preview 编译单独的离屏界面演示，运行 Preview.exe 可在当前文件夹生成示例图，不操作应用音量。
+
+音频引擎位于 Engine.cs，限幅器在 Limiter.cs，时钟漂移校正在 Resampler.cs。
+Sessions.cs 仅对目标应用的 ISimpleAudioVolume 调用 SetMasterVolume。退出时同一文件中的恢复保护负责还原。
+Audio.cs 与 Interop.cs 定义 Windows 接口。主进程只在用户点击开始后开启音频处理。
+
+可选的离线测试不会播放任何声音。请在解压目录中运行以下 PowerShell 命令。
+& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /platform:x64 /optimize+ /out:DspTest.exe DspTest.cs Limiter.cs
+.\DspTest.exe
+若本机已有 Python 和 NumPy，可运行 python .\oversample.py 对上一步生成的波形做 16 倍插值峰值复核。
